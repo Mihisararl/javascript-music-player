@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Music Player</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1e3c72, #2a5298);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .player {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 32px;
+      border-radius: 24px;
+      width: 400px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3), 
+                  0 15px 12px rgba(0, 0, 0, 0.22);
+      text-align: center;
+    }
+
+    .song-info {
+      margin-bottom: 32px;
+      padding: 16px 0;
+    }
+    
+    .song-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+    
+    .song-artist {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 400;
+    }
+
+    .progress-container {
+      background: rgba(255, 255, 255, 0.1);
+      height: 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      margin: 16px 0;
+      overflow: hidden;
+      position: relative;
+    }
+    
+    .progress {
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      transition: width 0.1s ease;
+      box-shadow: 0 0 10px rgba(102, 126, 234, 0.4);
+    }
+
+    .time {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 24px;
+      font-weight: 500;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      margin: 24px 0 32px 0;
+    }
+    
+    .controls button {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(10px);
+    }
+    
+    .controls button:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+    }
+    
+    .controls button:active {
+      transform: translateY(0);
+    }
+    
+    .controls button#play {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border: none;
+      width: 64px;
+      height: 64px;
+      font-size: 24px;
+      box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .controls button#play:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .volume-control {
+      margin: 24px 0;
+      padding: 16px 0;
+    }
+    
+    .volume-control label {
+      display: block;
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 12px;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    
+    input[type="range"] {
+      width: 100%;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      outline: none;
+      cursor: pointer;
+      
+    }
+    
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+    
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+      box-shadow: 0 0 15px rgba(102, 126, 234, 0.5);
+    }
+    
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+
+    .playlist {
+      margin-top: 32px;
+      text-align: left;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 24px;
+    }
+    
+    .playlist h3 {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: rgba(255, 255, 255, 0.9);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+    
+    .playlist ul {
+      list-style: none;
+    }
+    
+    .playlist li {
+      padding: 12px 16px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.8);
+    }
+    
+    .playlist li:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      transform: translateX(4px);
+    }
+    
+    .playlist li.active {
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    @media (max-width: 480px) {
+      .player {
+        width: 100%;
+        max-width: 350px;
+        padding: 24px;
+      }
+      
+      .controls button {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+      }
+      
+      .controls button#play {
+        width: 56px;
+        height: 56px;
+        font-size: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="player">
+    <div class="song-info">
+      <div class="song-title">Respect</div>
+      <div class="song-artist">Aretha Franklin</div>
+    </div>
+
+    <audio id="audio"></audio>
+
+    <div class="progress-container" id="progress-container">
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="time">
+      <span id="current-time">0:00</span>
+      <span id="duration">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button id="prev">⏮</button>
+      <button id="play">▶</button>
+      <button id="next">⏭</button>
+    </div>
+
+    <div class="volume-control">
+      <label>Volume</label>
+      <input type="range" id="volume" min="0" max="1" step="0.1" value="1">
+    </div>
+
+    <div class="playlist">
+      <h3>Playlist</h3>
+      <ul id="playlist"></ul>
+    </div>
+  </div>
+
+  <script>
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("play");
+    const prevBtn = document.getElementById("prev");
+    const nextBtn = document.getElementById("next");
+    const progressContainer = document.getElementById("progress-container");
+    const progress = document.getElementById("progress");
+    const currentTimeEl = document.getElementById("current-time");
+    const durationEl = document.getElementById("duration");
+    const volumeSlider = document.getElementById("volume");
+    const playlistEl = document.getElementById("playlist");
+    const songTitle = document.querySelector(".song-title");
+    const songArtist = document.querySelector(".song-artist");
+
+    const songs = [
+      { title: "Respect", artist: "Aretha Franklin", src: "songs/respect.mp3" },
+      { title: "Fight the Power", artist: "Public Enemy", src: "songs/fight-the-power.mp3" },
+      { title: "A Change Is Gonna Come", artist: "Sam Cooke", src: "songs/change-is-gonna-come.mp3" },
+      { title: "Like a Rolling Stone", artist: "Bob Dylan", src: "songs/like-a-rolling-stone.mp3" }
+    ];
+
+    let songIndex = 0;
+    loadSong(songs[songIndex]);
+
+    // Load song
+    function loadSong(song) {
+      songTitle.textContent = song.title;
+      songArtist.textContent = song.artist;
+      audio.src = song.src;
+      updatePlaylistUI();
+    }
+
+    // Play song
+    function playSong() {
+      audio.play();
+      playBtn.textContent = "⏸";
+    }
+
+    // Pause song
+    function pauseSong() {
+      audio.pause();
+      playBtn.textContent = "▶";
+    }
+
+    // Toggle play/pause
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        playSong();
+      } else {
+        pauseSong();
+      }
+    });
+
+    // Next song
+    function nextSong() {
+      songIndex = (songIndex + 1) % songs.length;
+      loadSong(songs[songIndex]);
+      playSong();
+    }
+
+    // Prev song
+    function prevSong() {
+      songIndex = (songIndex - 1 + songs.length) % songs.length;
+      loadSong(songs[songIndex]);
+      playSong();
+    }
+
+    nextBtn.addEventListener("click", nextSong);
+    prevBtn.addEventListener("click", prevSong);
+
+    // Update progress bar
+    audio.addEventListener("timeupdate", updateProgress);
+    function updateProgress(e) {
+      const { duration, currentTime } = e.srcElement;
+      const progressPercent = (currentTime / duration) * 100;
+      progress.style.width = `${progressPercent}%`;
+
+      // update time
+      let minutes = Math.floor(currentTime / 60);
+      let seconds = Math.floor(currentTime % 60);
+      if (seconds < 10) seconds = `0${seconds}`;
+      currentTimeEl.textContent = `${minutes}:${seconds}`;
+
+      if (duration) {
+        let durMinutes = Math.floor(duration / 60);
+        let durSeconds = Math.floor(duration % 60);
+        if (durSeconds < 10) durSeconds = `0${durSeconds}`;
+        durationEl.textContent = `${durMinutes}:${durSeconds}`;
+      }
+    }
+
+    // Set progress
+    progressContainer.addEventListener("click", (e) => {
+      const width = progressContainer.clientWidth;
+      const clickX = e.offsetX;
+      const duration = audio.duration;
+      audio.currentTime = (clickX / width) * duration;
+    });
+
+    // Volume control
+    volumeSlider.addEventListener("input", (e) => {
+      audio.volume = e.target.value;
+    });
+
+    // Playlist UI
+    function updatePlaylistUI() {
+      playlistEl.innerHTML = "";
+      songs.forEach((song, index) => {
+        const li = document.createElement("li");
+        li.textContent = `${song.artist} - ${song.title}`;
+        if (index === songIndex) li.classList.add("active");
+        li.addEventListener("click", () => {
+          songIndex = index;
+          loadSong(songs[songIndex]);
+          playSong();
+        });
+        playlistEl.appendChild(li);
+      });
+    }
+
+    // Autoplay next
+    audio.addEventListener("ended", nextSong);
+  </script>
+</body>
+</html>
